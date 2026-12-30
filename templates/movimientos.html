@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Entradas y salidas</h1>
+<form method="post" class="ficha">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Producto
+    <select name="producto_id" required>
+      <option value="">Elige…</option>
+      {% for p in productos %}
+      <option value="{{ p.id }}">{{ p.codigo }} · {{ p.nombre }} · stock {{ p.stock|cantidad }} · venta {{ p.precio_venta|dinero }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Movimiento
+    <select name="clase"><option value="salida">Salida (venta)</option><option value="entrada">Entrada</option></select>
+  </label>
+  <label>Cantidad <input name="cantidad" inputmode="decimal" required></label>
+  <label>Valor unitario (opcional)
+    <input name="valor" inputmode="decimal" placeholder="Vacío = precio de venta o costo actual"></label>
+  <label>Nota <input name="nota" maxlength="200"></label>
+  <button>Registrar</button>
+</form>
+<div class="tabla"><table>
+  <tr><th>Fecha</th><th>Clase</th><th>Producto</th><th>Cantidad</th><th>Valor unitario</th><th>Total</th><th>Nota</th></tr>
+  {% for m in movimientos %}
+  <tr>
+    <td>{{ m.fecha }}</td><td>{{ m.clase }}</td><td>{{ m.producto }}</td><td>{{ m.cantidad|cantidad }}</td>
+    <td>{{ m.valor_unitario|dinero }}</td><td>{{ (m.cantidad * m.valor_unitario)|dinero }}</td><td>{{ m.nota }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}
